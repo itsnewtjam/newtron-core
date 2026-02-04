@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Newtron\Core\Error;
 
+use Newtron\Core\Application\App;
+
 class Logger {
   const DEBUG = 'debug';
   const INFO = 'info';
@@ -53,6 +55,10 @@ class Logger {
     $this->rotateLogIfNeeded($logFile);
 
     file_put_contents($logFile, $logEntry, FILE_APPEND | LOCK_EX);
+
+    if (App::isCli()) {
+      echo $logEntry;
+    }
   }
 
   /**

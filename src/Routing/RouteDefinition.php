@@ -11,6 +11,7 @@ class RouteDefinition {
   protected mixed $handler;
   protected array $params = [];
   protected array $middleware = [];
+  protected ?string $sourceFile = null;
 
   /**
    * @param  $method  The route request method
@@ -21,6 +22,16 @@ class RouteDefinition {
     $this->method = strtoupper($method);
     $this->pattern = $this->normalizePattern($pattern);
     $this->handler = $handler;
+    $this->captureSourceFile();
+  }
+
+  public function setSourceFile(string $file): self {
+    $this->sourceFile = $file;
+    return $this;
+  }
+
+  public function getSourceFile(): ?string {
+    return $this->sourceFile;
   }
 
   /**
@@ -146,6 +157,23 @@ class RouteDefinition {
     }
 
     return [];
+  }
+
+  protected function captureSourceFile(): void {
+    $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 10);
+
+    foreach ($trace as $frame) {
+      if (!isset($frame['file'])) {
+        continue;
+      }
+
+      if (str_contains($frame['file'], '/Core/Routing/')) {
+        continue;
+      }
+
+      $this->sourceFile = $frame['file'];
+      break;
+    }
   }
 
   /**

@@ -130,6 +130,7 @@ class FileBasedRouter extends AbstractRouter {
         return $routeClass->render($data);
       };
       $route = Route::$method($pattern, $handler);
+      $route->setSourceFile($filePath);
       if (isset($options['middleware']) && is_array($options['middleware'])) {
         foreach ($options['middleware'] as $middleware) {
           $route->withMiddleware($middleware);

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Newtron\Core\Error;
 
+use Newtron\Core\Application\App;
 use Newtron\Core\Http\Response;
 use Newtron\Core\Http\Status;
 use Newtron\Core\Quark\Quark;
@@ -63,6 +64,11 @@ class ErrorHandler {
    * @param  \Throwable $exception 
    */
   public function handleException(\Throwable $exception): void {
+    if (App::isCli()) {
+      $this->logException($exception);
+      return;
+    }
+
     $this->cleanOutputBuffers();
 
     try {
@@ -97,6 +103,10 @@ class ErrorHandler {
         'line' => $error['line'],
         'type' => $error['type']
       ]);
+
+      if (App::isCli()) {
+        return;
+      }
 
       if ($this->debug) {
         $this->showDebugFatalError($error);

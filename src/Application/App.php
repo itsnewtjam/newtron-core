@@ -21,6 +21,7 @@ use Newtron\Core\Routing\RouterServiceProvider;
 
 class App {
   private static $instance;
+  private static bool $cli;
   private static Logger $logger;
   private static ErrorHandler $errorHandler;
   private static Container $container;
@@ -29,6 +30,8 @@ class App {
   private static array $globalMiddleware = [];
 
   private function __construct(string $rootPath) {
+    static::$cli = defined('NEWTRON_CLI');
+
     $this->loadEnv($rootPath);
 
     $this->defineConstants($rootPath);
@@ -82,6 +85,10 @@ class App {
     static::$globalMiddleware[] = $middleware;
   }
 
+  public static function isCli(): bool {
+    return static::$cli;
+  }
+
   /**
    * Run the application
    * Read the incoming request and attempt to route
@@ -112,7 +119,7 @@ class App {
    * @return string The version of Newtron
    */
   public static function getVersion(): string {
-    return \Composer\InstalledVersions::getRootPackage()['version'];
+    return \Composer\InstalledVersions::getPrettyVersion('newtron/core');
   }
 
   /**
