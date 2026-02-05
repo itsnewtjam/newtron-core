@@ -25,10 +25,7 @@ class DevServer {
       <<<OUT
         %s
 
-        %s
-        %s
-        Local:   http://%s:%d
-        %s
+      %s
         %s
 
       OUT, 
@@ -47,12 +44,13 @@ class DevServer {
         ,tttttttttt                  ,ittttttttt
         ,tttttttttt                  ,ittttttttt
          .,itttt1                      ,ittttt
-      OUT, Color::CYAN),
-      Output::_(str_repeat(' ', 11) . "Newtron Dev Server" . str_repeat(' ', 11), Color::CYAN),
-      Output::_(str_repeat('─', 40), Color::GRAY),
-      $this->host,
-      $this->port,
-      Output::_(str_repeat('─', 40), Color::GRAY),
+      OUT, Color::CYAN, true),
+      Output::box(
+        Output::_("Newtron Dev Server", Color::CYAN, true),
+        [sprintf("Local: http://%s:%d", $this->host, $this->port)],
+        Color::CYAN,
+        44,
+      ),
       Output::_("Press Ctrl+C to stop", Color::GRAY),
     ));
 
